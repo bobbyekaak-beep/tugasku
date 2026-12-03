@@ -1,31 +1,14 @@
 import type { Task, TaskInput } from '../types/task';
 import { toDateString } from '../utils/deadline';
-import { validateTask, type TaskErrors } from '../utils/validation';
+import { validateTask } from '../utils/validation';
+import { TaskApiError } from './taskApi.errors';
 
 /**
- * Lapisan data TugasKu. Ada dua mode dengan fungsi dan bentuk data yang sama (kontrak 8c):
- * - Bawaan (Sprint 1): localStorage. Dipakai tes lama dan saat VITE_USE_SERVER tidak diisi.
- * - Server (Sprint 2, US-07): fetch ke /api/tasks bila VITE_USE_SERVER=true.
- *   Alamat server diatur lewat VITE_API_URL (kosong = alamat yang sama, lewat proxy).
+ * Lapisan data mode localStorage (Sprint 1). Dipakai tes lama dan saat VITE_USE_SERVER
+ * tidak diisi. Mode server (Sprint 2, US-07) ada di taskApi.remote.ts; pemilihan mode
+ * dilakukan di taskApi.ts. Fungsi dan bentuk datanya sama (kontrak 8c).
  */
 export const STORAGE_KEY = 'tugasku.tasks.v1';
-
-type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'STORAGE_ERROR';
-
-export class TaskApiError extends Error {
-  code: ErrorCode;
-  fields?: TaskErrors;
-
-  constructor(code: ErrorCode, message: string, fields?: TaskErrors) {
-    super(message);
-    this.code = code;
-    this.fields = fields;
-  }
-}
-
-// Dibaca saat dipanggil (bukan saat berkas dimuat) agar mudah diuji.
-const useServer = (): boolean => import.meta.env.VITE_USE_SERVER === 'true';
-const serverUrl = (): string => `${import.meta.env.VITE_API_URL ?? ''}/api/tasks`;
 
 function dayFromNow(offset: number): string {
   const date = new Date();
@@ -113,9 +96,7 @@ function writeAll(tasks: Task[]): void {
   }
 }
 
-/* ---------------- Mode localStorage (Sprint 1) ---------------- */
-
-async function localListTasks(): Promise<Task[]> {
+export async function listTasks(): Promise<Task[]> {
   const saved = readSaved();
   if (saved) return saved;
   const sample = createSampleTasks();
@@ -127,12 +108,12 @@ async function localListTasks(): Promise<Task[]> {
   return sample;
 }
 
-async function localCreateTask(input: TaskInput): Promise<Task> {
+export async function createTask(input: TaskInput): Promise<Task> {
   const fields = validateTask(input);
   if (Object.keys(fields).length > 0) {
     throw new TaskApiError('VALIDATION_ERROR', 'Isian tugas belum benar', fields);
   }
-  const tasks = await localListTasks();
+  const tasks = await listTasks();
   const task: Task = {
     ...input,
     title: input.title.trim(),
@@ -144,11 +125,11 @@ async function localCreateTask(input: TaskInput): Promise<Task> {
   return task;
 }
 
-async function localUpdateTask(
+export async function updateTask(
   id: string,
   changes: Partial<TaskInput & { done: boolean }>,
 ): Promise<Task> {
-  const tasks = await localListTasks();
+  const tasks = await listTasks();
   const current = tasks.find((t) => t.id === id);
   if (!current) throw new TaskApiError('NOT_FOUND', 'Tugas tidak ditemukan');
 
@@ -161,94 +142,4 @@ async function localUpdateTask(
   merged.notes = merged.notes.trim();
   writeAll(tasks.map((t) => (t.id === id ? merged : t)));
   return merged;
-}
-
-/* ---------------- Mode server (Sprint 2, US-07) ---------------- */
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; fields?: TaskErrors };
-}
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      ...init,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch {
-    // Server tidak terjangkau: Beranda menampilkan pesan gagal dimuat + Coba lagi (US-07 k7).
-    throw new TaskApiError('STORAGE_ERROR', 'Server tidak dapat dihubungi');
-  }
-
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    // Jawaban bukan JSON (misalnya halaman galat dari hosting).
-  }
-
-  if (!res.ok) {
-    const e = (body as ErrorBody | null)?.error;
-    const code: ErrorCode =
-      e?.code === 'VALIDATION_ERROR' || e?.code === 'NOT_FOUND' ? e.code : 'STORAGE_ERROR';
-    throw new TaskApiError(code, e?.message ?? 'Server gagal memproses permintaan', e?.fields);
-  }
-  if (body === null) {
-    throw new TaskApiError('STORAGE_ERROR', 'Jawaban server tidak dapat dibaca');
-  }
-  return body as T;
-}
-
-async function remoteListTasks(): Promise<Task[]> {
-  const body = await request<{ tasks?: Task[] }>(serverUrl());
-  if (!Array.isArray(body.tasks)) {
-    throw new TaskApiError('STORAGE_ERROR', 'Jawaban server tidak dapat dibaca');
-  }
-  return body.tasks;
-}
-
-async function remoteCreateTask(input: TaskInput): Promise<Task> {
-  // Aturan yang sama dicek lebih dulu agar tidak perlu ke server untuk isian yang jelas salah.
-  const fields = validateTask(input);
-  if (Object.keys(fields).length > 0) {
-    throw new TaskApiError('VALIDATION_ERROR', 'Isian tugas belum benar', fields);
-  }
-  const payload = { ...input, title: input.title.trim(), notes: input.notes.trim() };
-  const body = await request<{ task: Task }>(serverUrl(), {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return body.task;
-}
-
-async function remoteUpdateTask(
-  id: string,
-  changes: Partial<TaskInput & { done: boolean }>,
-): Promise<Task> {
-  const body = await request<{ task: Task }>(`${serverUrl()}/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(changes),
-  });
-  return body.task;
-}
-
-/* ---------------- Fungsi yang dipakai aplikasi ---------------- */
-
-/** GET /api/tasks */
-export async function listTasks(): Promise<Task[]> {
-  return useServer() ? remoteListTasks() : localListTasks();
-}
-
-/** POST /api/tasks */
-export async function createTask(input: TaskInput): Promise<Task> {
-  return useServer() ? remoteCreateTask(input) : localCreateTask(input);
-}
-
-/** PATCH /api/tasks/:id */
-export async function updateTask(
-  id: string,
-  changes: Partial<TaskInput & { done: boolean }>,
-): Promise<Task> {
-  return useServer() ? remoteUpdateTask(id, changes) : localUpdateTask(id, changes);
 }

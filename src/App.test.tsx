@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { TaskProvider } from './context/TaskContext';
+import * as taskApi from './api/taskApi';
 
 function renderAt(path: string) {
   return render(
@@ -123,5 +124,15 @@ describe('App', () => {
       await screen.findByText('Status tugas gagal disimpan. Coba lagi.'),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Selesai')).toHaveLength(1);
+  });
+
+  it('gagal dimuat menampilkan pesan dan tombol Coba lagi yang memuat ulang (US-07 k7)', async () => {
+    vi.spyOn(taskApi, 'listTasks').mockRejectedValueOnce(new Error('server mati'));
+    renderAt('/');
+
+    expect(await screen.findByText(/Tugas gagal dimuat/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Coba lagi' }));
+
+    expect(await screen.findByText('Prioritas Mendekati Tenggat')).toBeInTheDocument();
   });
 });

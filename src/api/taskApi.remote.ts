@@ -1,34 +1,83 @@
 import type { Task, TaskInput } from '../types/task';
-import { TaskApiError } from './taskApi.local';
+import { validateTask, type TaskErrors } from '../utils/validation';
+import { TaskApiError, type ErrorCode } from './taskApi.errors';
 
-const BASE = (import.meta.env.VITE_API_URL ?? '') + '/api/tasks';
+/**
+ * Lapisan data mode server (Sprint 2, US-07): fetch ke /api/tasks.
+ * Alamat server diatur lewat VITE_API_URL (kosong = alamat yang sama, lewat proxy Vite).
+ */
+const baseUrl = (): string => `${import.meta.env.VITE_API_URL ?? ''}/api/tasks`;
+
+interface ErrorBody {
+  error?: { code?: string; message?: string; fields?: TaskErrors };
+}
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init });
+    res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' } });
   } catch {
+    // Server tidak terjangkau: Beranda menampilkan pesan gagal dimuat + Coba lagi (US-07 k7).
     throw new TaskApiError('STORAGE_ERROR', 'Server tidak dapat dihubungi');
   }
-  const body = await res.json().catch(() => ({}));
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Jawaban bukan JSON (misalnya halaman galat dari hosting).
+  }
+
   if (!res.ok) {
-    const e = body?.error;
-    throw new TaskApiError(e?.code ?? 'STORAGE_ERROR', e?.message ?? 'Terjadi kesalahan', e?.fields);
+    const e = (body as ErrorBody | null)?.error;
+    const code: ErrorCode =
+      e?.code === 'VALIDATION_ERROR' || e?.code === 'NOT_FOUND'
+        ? e.code
+        : 'STORAGE_ERROR';
+    throw new TaskApiError(
+      code,
+      e?.message ?? 'Server gagal memproses permintaan',
+      e?.fields,
+    );
+  }
+  if (body === null) {
+    throw new TaskApiError('STORAGE_ERROR', 'Jawaban server tidak dapat dibaca');
   }
   return body as T;
 }
 
-export const listTasks = async (): Promise<Task[]> =>
-  (await request<{ tasks: Task[] }>(BASE)).tasks;
+/** GET /api/tasks */
+export async function listTasks(): Promise<Task[]> {
+  const body = await request<{ tasks?: Task[] }>(baseUrl());
+  if (!Array.isArray(body.tasks)) {
+    throw new TaskApiError('STORAGE_ERROR', 'Jawaban server tidak dapat dibaca');
+  }
+  return body.tasks;
+}
 
-export const createTask = async (input: TaskInput): Promise<Task> =>
-  (await request<{ task: Task }>(BASE, { method: 'POST', body: JSON.stringify(input) })).task;
+/** POST /api/tasks */
+export async function createTask(input: TaskInput): Promise<Task> {
+  // Aturan yang sama dicek lebih dulu agar isian yang jelas salah tidak perlu ke server.
+  const fields = validateTask(input);
+  if (Object.keys(fields).length > 0) {
+    throw new TaskApiError('VALIDATION_ERROR', 'Isian tugas belum benar', fields);
+  }
+  const payload = { ...input, title: input.title.trim(), notes: input.notes.trim() };
+  const body = await request<{ task: Task }>(baseUrl(), {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return body.task;
+}
 
-export const updateTask = async (
+/** PATCH /api/tasks/:id */
+export async function updateTask(
   id: string,
   changes: Partial<TaskInput & { done: boolean }>,
-): Promise<Task> =>
-  (await request<{ task: Task }>(`${BASE}/${encodeURIComponent(id)}`, {
+): Promise<Task> {
+  const body = await request<{ task: Task }>(`${baseUrl()}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify(changes),
-  })).task;
+  });
+  return body.task;
+}

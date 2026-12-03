@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Server Node.js TugasKu (Sprint 2, US-07). Tanpa dependensi luar.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test"
