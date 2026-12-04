@@ -102,7 +102,7 @@ export function HomePage() {
       <section className="screen home">
         <FlashMessage
           tone="error"
-          message="Tugas gagal dimuat dari penyimpanan."
+          message="Tugas gagal dimuat. Periksa koneksi lalu coba lagi."
           onClose={reload}
         />
         <div className="home-body">

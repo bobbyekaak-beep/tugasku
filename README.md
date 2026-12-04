@@ -10,7 +10,7 @@ Proyek mata kuliah AP1, Kelompok Josjis:
 
 ## Fitur skeleton
 
-Skeleton ini berisi kerangka dua fitur inti MVP dengan data contoh di memori (belum ada server dan penyimpanan permanen). Tampilannya mengikuti `Mockup_P3_Home.pdf`, `Mockup_P3_FiturInti.pdf`, dan `StyleGuide_P3.pdf`.
+Aplikasi ini punya dua mode data: localStorage (Sprint 1, bawaan) dan server Node.js di folder `server/` (Sprint 2, US-07). Tampilannya mengikuti `Mockup_P3_Home.pdf`, `Mockup_P3_FiturInti.pdf`, dan `StyleGuide_P3.pdf`.
 
 - Beranda: sapaan, daftar tugas terurut, bagian "Prioritas Mendekati Tenggat", badge sisa hari, dan tombol Tambah Tugas yang tetap di bawah layar saat daftar di-scroll.
 - Tambah Tugas: form yang dipakai ulang untuk Ubah Tugas (ketuk kartu di Beranda). Tombol simpan juga tetap di bawah layar saat form di-scroll.
@@ -109,7 +109,8 @@ React, TypeScript, Vite, React Router, CSS biasa dengan variabel, font Inter (le
 ## Catatan
 
 - Tanggal pada data contoh dibuat relatif terhadap hari ini, jadi badge di Beranda selalu terlihat seperti rancangan mockup.
-- Data akan hilang saat halaman dimuat ulang. Penyimpanan permanen dikerjakan setelah skeleton.
+- Mode server: jalankan `npm start` di folder `server` (port 3001), lalu `npm run dev` di folder utama. `.env.development` sudah berisi `VITE_USE_SERVER=true` dan Vite meneruskan `/api` ke server lokal. Tanpa variabel itu aplikasi memakai localStorage.
+- Untuk produksi di Vercel: isi `VITE_USE_SERVER=true` dan `VITE_API_URL` (alamat server yang sudah di-deploy) di Environment Variables, isi `CORS_ORIGIN` di server dengan `https://tugasku-omega.vercel.app`, lalu deploy ulang. Detail ada di `server/README.md`.
 
 ## Penggunaan AI
 
