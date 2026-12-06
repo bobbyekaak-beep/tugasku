@@ -28,3 +28,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       .catch((err) => console.error('Service worker gagal didaftarkan', err));
   });
 }
+const salah = ;
