@@ -1,44 +1,100 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
-import { DeviceFrame } from './components/DeviceFrame';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Ambient } from './components/Brand';
+import { Shell } from './components/Shell';
+import { useAuth } from './context/AuthContext';
+import { useSettings } from './context/SettingsContext';
 import { HomePage } from './pages/HomePage';
+import { LoginPage, OnboardingPage, RegisterPage } from './pages/AuthPages';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { TasksPage } from './pages/TasksPage';
 
-// Layar ini dimuat hanya saat dibuka (code-splitting per rute).
 const TaskFormPage = lazy(() =>
   import('./pages/TaskFormPage').then((m) => ({ default: m.TaskFormPage })),
 );
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+const DetailPage = lazy(() =>
+  import('./pages/DetailPage').then((m) => ({ default: m.DetailPage })),
+);
+const CalendarPage = lazy(() =>
+  import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
+);
+const ArchivePage = lazy(() =>
+  import('./pages/ArchivePage').then((m) => ({ default: m.ArchivePage })),
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePages').then((m) => ({ default: m.ProfilePage })),
+);
+const ProfileSectionPage = lazy(() =>
+  import('./pages/ProfilePages').then((m) => ({ default: m.ProfileSectionPage })),
 );
 
-function getScreenName(pathname: string): string {
-  if (pathname === '/') return 'Beranda';
-  if (pathname === '/tambah') return 'Tambah Tugas';
-  if (pathname.startsWith('/ubah/')) return 'Ubah Tugas';
-  return 'Halaman Tidak Ditemukan';
+function Private({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { settings } = useSettings();
+  if (!user) return <Navigate to={settings.onboarded ? '/masuk' : '/mulai'} replace />;
+  return <>{children}</>;
+}
+
+function Public({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (user) return <Navigate to="/" replace />;
+  return <>{children}</>;
 }
 
 export default function App() {
-  const { pathname } = useLocation();
-  // Layar form tidak memakai navigasi bawah, sama seperti mockup Tambah Tugas.
-  const isForm = pathname === '/tambah' || pathname.startsWith('/ubah/');
-
   return (
-    <DeviceFrame screenName={getScreenName(pathname)} withNav={!isForm}>
-      <Suspense
-        fallback={
-          <section className="screen">
-            <p className="caption">Memuat...</p>
-          </section>
-        }
-      >
+    <>
+      <Ambient />
+      <a className="skip-link" href="#main">
+        Lewati ke konten
+      </a>
+      <Suspense fallback={<p className="loading">Memuat…</p>}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/tambah" element={<TaskFormPage />} />
-          <Route path="/ubah/:id" element={<TaskFormPage />} />
+          <Route
+            path="/mulai"
+            element={
+              <Public>
+                <OnboardingPage />
+              </Public>
+            }
+          />
+          <Route
+            path="/masuk"
+            element={
+              <Public>
+                <LoginPage />
+              </Public>
+            }
+          />
+          <Route
+            path="/daftar"
+            element={
+              <Public>
+                <RegisterPage />
+              </Public>
+            }
+          />
+
+          <Route
+            element={
+              <Private>
+                <Shell />
+              </Private>
+            }
+          >
+            <Route path="/" element={<HomePage />} />
+            <Route path="/tugas" element={<TasksPage />} />
+            <Route path="/tugas/baru" element={<TaskFormPage />} />
+            <Route path="/tugas/:id" element={<DetailPage />} />
+            <Route path="/tugas/:id/ubah" element={<TaskFormPage />} />
+            <Route path="/kalender" element={<CalendarPage />} />
+            <Route path="/arsip" element={<ArchivePage />} />
+            <Route path="/profil" element={<ProfilePage />} />
+            <Route path="/profil/:section" element={<ProfileSectionPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-    </DeviceFrame>
+    </>
   );
 }

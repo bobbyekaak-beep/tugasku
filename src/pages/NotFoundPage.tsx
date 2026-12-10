@@ -1,11 +1,14 @@
-import { Button } from '../components/Button';
+import { EmptyState, LinkButton } from '../components/ui';
 
 export function NotFoundPage() {
   return (
-    <section className="screen not-found">
-      <h2>Halaman tidak ditemukan</h2>
-      <p>Alamat yang kamu buka tidak ada di TugasKu.</p>
-      <Button to="/">Kembali ke Beranda</Button>
+    <section className="page page--narrow">
+      <EmptyState
+        icon="alert"
+        title="Halaman tidak ditemukan"
+        text="Alamat yang kamu buka tidak ada, atau tugasnya sudah dihapus."
+        action={<LinkButton to="/">Kembali ke Beranda</LinkButton>}
+      />
     </section>
   );
 }

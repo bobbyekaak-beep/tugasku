@@ -8,16 +8,22 @@ Proyek mata kuliah AP1, Kelompok Josjis:
 - Tyo Dzaky Kamaludin (251111009)
 - Geraldy Fauzy Setiabudi (251111010)
 
-## Fitur skeleton
+## Fitur
 
-Skeleton ini berisi kerangka dua fitur inti MVP dengan data contoh di memori (belum ada server dan penyimpanan permanen). Tampilannya mengikuti `Mockup_P3_Home.pdf`, `Mockup_P3_FiturInti.pdf`, dan `StyleGuide_P3.pdf`.
+Aplikasi web responsif yang dirancang ulang dari mockup: tampilan HP sama persis dengan mockup, dan di layar lebar berubah menjadi tata letak web dengan sidebar. Tidak ada lagi bingkai iPhone.
 
-- Beranda: sapaan, daftar tugas terurut, bagian "Prioritas Mendekati Tenggat", badge sisa hari, dan tombol Tambah Tugas yang tetap di bawah layar saat daftar di-scroll.
-- Tambah Tugas: form yang dipakai ulang untuk Ubah Tugas (ketuk kartu di Beranda). Tombol simpan juga tetap di bawah layar saat form di-scroll.
-- Navigasi bawah (Beranda, Tugas, Kalender, Profil). Hanya Beranda yang aktif di MVP.
-- Halaman not found untuk alamat yang tidak dikenal.
-- PWA minimal (Pertemuan 5): aplikasi bisa dipasang di layar utama dan menampilkan halaman offline saat internet putus.
-- Di layar lebar (laptop), aplikasi tampil di dalam bingkai iPhone 16 Pro Max seperti mockup. Di HP, bingkai hilang dan aplikasi memenuhi layar.
+- Latar ambient premium: cahaya biru dan ungu yang bergerak pelan dan menyebar halus di seluruh latar, dengan kartu kaca (transparan + blur). Intensitas (Lembut/Premium), animasi, dan tema (Terang/Gelap/Sistem) bisa diatur di Profil > Preferensi Tampilan.
+- Pengenalan, Masuk (termasuk Ingat saya, Lupa kata sandi, Masuk dengan Google contoh), dan Daftar akun.
+- Beranda: sapaan, tip, Prioritas Mendekati Tenggat, Daftar Tugas Lainnya, ketuk lingkaran untuk selesai (dengan Urungkan).
+- Daftar Tugas: pencarian dan filter Semua, Individu, Kelompok, Selesai.
+- Tambah dan Ubah Tugas: nama, mata kuliah, jenis, tanggal, catatan, dan lampiran (PDF, DOC, DOCX, gambar, hingga 10 MB).
+- Kalender bulanan dengan penanda tugas, agenda per tanggal, dan tombol tambah tugas di tanggal terpilih.
+- Detail Tugas: edit, hapus, tandai selesai, batalkan, unduh lampiran.
+- Arsip Tugas (Selesai dan Dibatalkan) dengan pencarian, filter, dan urutan.
+- Profil: Akun Saya (ubah data dan password, hapus semua tugas), Notifikasi (notifikasi browser untuk tenggat), Preferensi Tampilan, Bantuan, Tentang.
+- PWA: bisa dipasang dan menampilkan halaman offline.
+
+Penyimpanan ada di browser (localStorage untuk akun dan tugas, IndexedDB untuk lampiran), jadi data tidak berpindah antar perangkat. Tombol "Coba dengan akun demo" di halaman Masuk membuat akun Geraldy dengan data contoh seperti mockup. Akun baru dimulai kosong. "Masuk dengan Google" masih mode contoh karena belum ada OAuth sungguhan.
 
 ## Cara menjalankan
 
@@ -47,49 +53,25 @@ Buka alamat yang muncul di terminal (biasanya http://localhost:5173).
 ## Struktur folder
 
 ```text
-tugasku/
-├── src/
-│   ├── components/   Komponen yang dipakai ulang (TaskCard, DeadlineBadge, BottomNav, Icon, DeviceFrame)
-│   ├── pages/        Layar: HomePage, TaskFormPage, NotFoundPage
-│   ├── context/      TaskContext, tempat daftar tugas disimpan
-│   ├── types/        Tipe data Task
-│   ├── utils/        Perhitungan sisa hari dan format tanggal (beserta tes)
-│   ├── styles/       variables.css (warna, spacing dari style guide) dan global.css
-│   ├── App.tsx       Daftar rute
-│   └── main.tsx      Titik masuk aplikasi (juga mendaftarkan service worker)
-├── public/           Berkas PWA: manifest.json, sw.js, offline.html, icons/
-├── docs/tugas5a/     Skrip pembuat laporan PWA dan tangkapan layar bukti
-├── vercel.json       Aturan rute untuk deploy di Vercel
-├── .editorconfig     Aturan dasar editor
-├── .prettierrc       Aturan Prettier
-├── eslint.config.js  Aturan ESLint
-├── index.html
-└── vite.config.ts
+src/
+├── components/   Brand (logo, latar ambient, ilustrasi), Icon, Shell (sidebar + navigasi bawah), ui (tombol, input, modal, kartu tugas)
+├── pages/        Layar: Auth/Onboarding, Home, Tasks, TaskForm, Calendar, Detail, Archive, Profile, NotFound
+├── context/      Auth, Task, Settings, Toast
+├── lib/          types, storage (localStorage), files (IndexedDB), pdf (PDF contoh)
+├── utils/        deadline (sisa hari, format tanggal), tasks (urutan dan prioritas)
+├── hooks/        useTaskToggle
+└── styles/app.css  Seluruh gaya: token warna, latar ambient, kaca, tata letak HP dan web
 ```
 
 ## Rute
 
-| Alamat      | Layar                               |
-| ----------- | ----------------------------------- |
-| `/`         | Beranda                             |
-| `/tambah`   | Tambah Tugas                        |
-| `/ubah/:id` | Ubah Tugas (memakai form yang sama) |
-| lainnya     | Halaman tidak ditemukan             |
-
-## Komponen reusable
-
-Tiga komponen ada di `src/components`: `Button`, `Card`, dan `FormField`. Gayanya ada di `src/styles/components.css` dan memakai variabel dari `variables.css` (style guide Pertemuan 3). Dokumentasi lengkap (properti, variasi, state, contoh, dan batasan) ada di `docs/tugas5b/AP1_P5_KelompokJosjis_Component_Library.pdf`.
-
-| Komponen    | Dipakai di                                                          |
-| ----------- | ------------------------------------------------------------------- |
-| `Button`    | Beranda, Tambah atau Ubah Tugas, Halaman tidak ditemukan            |
-| `Card`      | Kartu tugas di Beranda                                              |
-| `FormField` | Nama tugas, mata kuliah, tanggal tenggat, dan catatan di form tugas |
-
-```tsx
-<Button to="/tambah" fullWidth>Tambah Tugas</Button>
-<FormField id="title" label="Nama tugas" requirement="wajib" value={title} onChange={...} error={errors.title} />
-```
+| Alamat | Layar |
+| ------ | ----- |
+| `/mulai`, `/masuk`, `/daftar` | Pengenalan, Masuk, Daftar |
+| `/` | Beranda |
+| `/tugas`, `/tugas/baru`, `/tugas/:id`, `/tugas/:id/ubah` | Daftar, Tambah, Detail, Ubah |
+| `/kalender`, `/arsip` | Kalender, Arsip |
+| `/profil`, `/profil/:section` | Profil dan submenu (akun, notifikasi, tampilan, bantuan, tentang) |
 
 ## PWA
 
@@ -109,7 +91,7 @@ React, TypeScript, Vite, React Router, CSS biasa dengan variabel, font Inter (le
 ## Catatan
 
 - Tanggal pada data contoh dibuat relatif terhadap hari ini, jadi badge di Beranda selalu terlihat seperti rancangan mockup.
-- Data akan hilang saat halaman dimuat ulang. Penyimpanan permanen dikerjakan setelah skeleton.
+- Data tersimpan di browser; membersihkan data situs akan menghapusnya.
 
 ## Penggunaan AI
 
