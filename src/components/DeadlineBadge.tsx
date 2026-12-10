@@ -6,21 +6,20 @@ interface Props {
   done: boolean;
 }
 
-// Pembeda tambahan di luar warna (style guide bagian 4).
-const ICON: Partial<Record<string, IconName>> = {
+// Ikon pembeda di luar warna: status tidak hanya dibedakan lewat warna.
+const ICON: Record<string, IconName> = {
   late: 'alert',
-  urgent: 'clock',
+  urgent: 'heart',
+  soon: 'sparkle',
+  normal: 'sparkle',
   done: 'check',
 };
 
-/** Badge selalu memuat teks, jadi status tidak hanya dibedakan lewat warna. */
 export function DeadlineBadge({ dueDate, done }: Props) {
   const { label, tone } = getDeadlineStatus(dueDate, done);
-  const icon = ICON[tone];
-
   return (
     <span className={`badge badge-${tone}`}>
-      {icon && <Icon name={icon} size={16} />}
+      <Icon name={ICON[tone]} size={tone === 'done' || tone === 'late' ? 14 : 12} />
       {label}
     </span>
   );

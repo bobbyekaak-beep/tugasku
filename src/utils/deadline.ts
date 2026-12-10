@@ -19,6 +19,7 @@ const MONTHS = [
   'Nov',
   'Des',
 ];
+const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 /** Ubah string YYYY-MM-DD menjadi tanggal lokal (tanpa jam). */
 export function parseDate(value: string): Date {
@@ -39,20 +40,29 @@ export function daysLeft(dueDate: string, today: Date = new Date()): number {
   return Math.round(diff / 86_400_000);
 }
 
-const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-
-/** Contoh: Sen, 5 Okt 2026 (dipakai di kolom tanggal form). */
-export function formatDateLong(value: string): string {
-  const date = parseDate(value);
-  return `${DAYS[date.getDay()]}, ${formatDate(value)}`;
-}
-
 export function formatDate(value: string): string {
   const date = parseDate(value);
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-/** Aturan badge mengikuti bagian 4 style guide. */
+/** Contoh: Sen, 5 Okt 2026 */
+export function formatDateLong(value: string): string {
+  return `${DAYS[parseDate(value).getDay()]}, ${formatDate(value)}`;
+}
+
+/** Contoh: 2 Nov 2026 • 14.30 */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} • ${hh}.${mm}`;
+}
+
+/**
+ * Aturan badge (mengikuti mockup):
+ * terlambat, mendesak (hari ini/besok), N hari lagi (2-6 hari),
+ * lalu satuan minggu dan bulan untuk tenggat yang lebih jauh.
+ */
 export function getDeadlineStatus(
   dueDate: string,
   done: boolean,
@@ -62,10 +72,8 @@ export function getDeadlineStatus(
 
   const days = daysLeft(dueDate, today);
   if (days < 0) return { label: 'Terlambat', tone: 'late' };
-  if (days === 0) return { label: 'Hari ini', tone: 'urgent' };
-  if (days === 1) return { label: 'Besok', tone: 'urgent' };
-  if (days <= 3) return { label: `${days} hari`, tone: 'urgent' };
-  if (days <= 7) return { label: `${days} hari`, tone: 'soon' };
-  if (days <= 30) return { label: `${days} hari`, tone: 'normal' };
-  return { label: '30+ hari', tone: 'normal' };
+  if (days <= 1) return { label: 'Mendesak!', tone: 'urgent' };
+  if (days <= 6) return { label: `${days} hari lagi`, tone: 'soon' };
+  if (days < 30) return { label: `${Math.floor(days / 7)} minggu lagi`, tone: 'normal' };
+  return { label: `${Math.floor(days / 30)} bulan lagi`, tone: 'normal' };
 }

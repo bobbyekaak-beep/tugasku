@@ -8,16 +8,16 @@ Proyek mata kuliah AP1, Kelompok Josjis:
 - Tyo Dzaky Kamaludin (251111009)
 - Geraldy Fauzy Setiabudi (251111010)
 
-## Fitur skeleton
+## Fitur
 
-Skeleton ini berisi kerangka dua fitur inti MVP dengan data contoh di memori (belum ada server dan penyimpanan permanen). Tampilannya mengikuti `Mockup_P3_Home.pdf`, `Mockup_P3_FiturInti.pdf`, dan `StyleGuide_P3.pdf`.
+Dashboard web (desktop-first, tetap responsif di HP) yang merealisasikan mockup Beranda TugasKu. Data tersimpan di `localStorage` perangkat (belum ada server).
 
-- Beranda: sapaan, daftar tugas terurut, bagian "Prioritas Mendekati Tenggat", badge sisa hari, dan tombol Tambah Tugas yang tetap di bawah layar saat daftar di-scroll.
-- Tambah Tugas: form yang dipakai ulang untuk Ubah Tugas (ketuk kartu di Beranda). Tombol simpan juga tetap di bawah layar saat form di-scroll.
-- Navigasi bawah (Beranda, Tugas, Kalender, Profil). Hanya Beranda yang aktif di MVP.
-- Halaman not found untuk alamat yang tidak dikenal.
-- PWA minimal (Pertemuan 5): aplikasi bisa dipasang di layar utama dan menampilkan halaman offline saat internet putus.
-- Di layar lebar (laptop), aplikasi tampil di dalam bingkai iPhone 16 Pro Max seperti mockup. Di HP, bingkai hilang dan aplikasi memenuhi layar.
+- Beranda: sapaan, Tugas Mendatang, Ringkasan Tugas (lingkaran persen), Aksi Cepat, Kalender mini, Aktivitas Terbaru.
+- Tugas: daftar lengkap dengan filter, pencarian, urutan, tandai selesai, ubah, hapus, dan lampiran file.
+- Kalender: kalender bulanan, tugas per tanggal, tambah tugas di tanggal terpilih.
+- Profil, Pengaturan (animasi cahaya, pengingat, reset data), Masuk/Keluar, notifikasi lonceng.
+- Background ambient biru-ungu yang bergerak pelan dan card glass (transparan + blur). Animasi bisa dimatikan di Pengaturan.
+- PWA minimal (bisa dipasang dan punya halaman offline).
 
 ## Cara menjalankan
 

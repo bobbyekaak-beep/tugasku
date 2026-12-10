@@ -2,28 +2,19 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { cx } from '../utils/classNames';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface CommonProps {
-  /** Tampilan tombol. Bawaan: primary. */
   variant?: ButtonVariant;
-  /** Ukuran tombol. Bawaan: md. */
   size?: ButtonSize;
-  /** Tombol selebar wadahnya. Bawaan: false. */
   fullWidth?: boolean;
   children: ReactNode;
 }
 
-/** Tombol biasa (aksi). Mendukung state loading dan disabled. */
 type ButtonAsButton = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
-    /** Saat true, teks diganti "Memproses..." dan tombol tidak bisa ditekan. */
-    loading?: boolean;
-    to?: undefined;
-  };
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { to?: undefined };
 
-/** Tombol sebagai tautan antarlayar. Tidak mendukung loading dan disabled. */
 type ButtonAsLink = CommonProps & Omit<LinkProps, 'children'> & { to: LinkProps['to'] };
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
@@ -33,16 +24,8 @@ function buttonClass(
   size: ButtonSize,
   fullWidth: boolean,
   extra?: string,
-  loading?: boolean,
 ) {
-  return cx(
-    'btn',
-    `btn-${variant}`,
-    `btn-${size}`,
-    fullWidth && 'btn-full',
-    loading && 'is-loading',
-    extra,
-  );
+  return cx('btn', `btn-${variant}`, `btn-${size}`, fullWidth && 'btn-full', extra);
 }
 
 export function Button(props: ButtonProps) {
@@ -66,9 +49,7 @@ export function Button(props: ButtonProps) {
     variant = 'primary',
     size = 'md',
     fullWidth = false,
-    loading = false,
     type = 'button',
-    disabled = false,
     className,
     children,
     ...buttonProps
@@ -78,11 +59,9 @@ export function Button(props: ButtonProps) {
     <button
       {...buttonProps}
       type={type}
-      className={buttonClass(variant, size, fullWidth, className, loading)}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      className={buttonClass(variant, size, fullWidth, className)}
     >
-      {loading ? 'Memproses...' : children}
+      {children}
     </button>
   );
 }

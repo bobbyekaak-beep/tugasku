@@ -1,161 +1,225 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ActivityList } from '../components/ActivityList';
+import { DeadlineBadge } from '../components/DeadlineBadge';
+import { HeroIllustration } from '../components/Illustrations';
+import { Icon, type IconName } from '../components/Icon';
+import { MiniCalendar } from '../components/MiniCalendar';
+import { useApp } from '../context/AppContext';
 import { useTasks } from '../context/TaskContext';
-import { Button } from '../components/Button';
-import { TaskCard } from '../components/TaskCard';
-import { Icon } from '../components/Icon';
-import { daysLeft } from '../utils/deadline';
+import { useUI } from '../context/UIContext';
+import { formatDate, getDeadlineStatus } from '../utils/deadline';
 
-const HINT_KEY = 'tugasku-hint-dismissed';
-
-/** Petunjuk hanya tampil sampai ditutup. Pilihan disimpan, tetapi aplikasi tetap jalan bila penyimpanan tidak tersedia. */
-function readHintVisible(): boolean {
-  try {
-    return localStorage.getItem(HINT_KEY) !== '1';
-  } catch {
-    return true;
-  }
-}
-
-function SectionHead({
-  title,
-  sub,
-  count,
-}: {
-  title: string;
-  sub: string;
-  count: number;
-}) {
-  return (
-    <div className="section-head">
-      <div>
-        <h3>{title}</h3>
-        <p className="section-sub">{sub}</p>
-      </div>
-      <span className="count-pill" aria-label={`${count} tugas`}>
-        {count}
-      </span>
-    </div>
-  );
-}
+const RADIUS = 52;
+const CIRC = 2 * Math.PI * RADIUS;
 
 export function HomePage() {
-  const { tasks } = useTasks();
-  const [hintVisible, setHintVisible] = useState(readHintVisible);
+  const { tasks, activities, toggleDone } = useTasks();
+  const { profile } = useApp();
+  const { openTaskForm, openUpload, openActivities } = useUI();
+  const navigate = useNavigate();
 
-  function dismissHint() {
-    setHintVisible(false);
-    try {
-      localStorage.setItem(HINT_KEY, '1');
-    } catch {
-      /* abaikan: petunjuk hanya muncul lagi di kunjungan berikutnya */
-    }
-  }
+  const pending = tasks
+    .filter((t) => !t.done)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const upcoming = pending.slice(0, 3);
+  const total = tasks.length;
+  const doneCount = total - pending.length;
+  const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
-  // Urutkan dari tenggat paling dekat. Tugas selesai ditaruh di bawah.
-  const sorted = [...tasks].sort((a, b) => {
-    if (a.done !== b.done) return a.done ? 1 : -1;
-    return a.dueDate.localeCompare(b.dueDate);
-  });
-
-  // Prioritas: belum selesai dan sisa hari 3 atau kurang (termasuk yang terlambat).
-  const priority = sorted.filter((t) => !t.done && daysLeft(t.dueDate) <= 3);
-  // Belum mendesak: belum selesai dan tenggatnya masih lebih dari 3 hari.
-  const others = sorted.filter((t) => !t.done && !priority.includes(t));
-  // Tugas selesai punya bagian sendiri, supaya tidak ikut disebut "tenggat masih jauh".
-  const finished = sorted.filter((t) => t.done);
-
-  const summary =
-    priority.length === 0
-      ? 'Selamat mengerjakan.'
-      : `${priority.length} tugas perlu segera dikerjakan.`;
+  const quick: { label: string; icon: IconName; run: () => void }[] = [
+    { label: 'Tambah Tugas', icon: 'plus', run: () => openTaskForm() },
+    { label: 'Upload File', icon: 'upload', run: () => openUpload() },
+    { label: 'Lihat Kalender', icon: 'calendar', run: () => navigate('/kalender') },
+    { label: 'Profil', icon: 'user', run: () => navigate('/profil') },
+  ];
 
   return (
-    <>
-      <section className="screen home">
-        <header className="home-hero">
-          <div className="greeting">
-            <span className="avatar">
-              <Icon name="user" />
-            </span>
-            <div>
-              <h2>Halo, Atsalatsa</h2>
-              <p className="greeting-sub">{summary}</p>
-            </div>
+    <div className="home-grid">
+      <div className="col-main">
+        <section className="glass hero">
+          <div className="hero-text">
+            <h1>Halo, {profile.displayName}!</h1>
+            <p>
+              {pending.length === 0
+                ? 'Hebat! Semua tugasmu sudah selesai. Waktunya istirahat.'
+                : 'Semangat ya! Jangan lupa selesaikan tugas yang mendekati deadline.'}
+            </p>
+          </div>
+          <HeroIllustration />
+        </section>
+
+        <section className="glass card" aria-labelledby="h-upcoming">
+          <div className="card-head">
+            <h2 id="h-upcoming">
+              <Icon name="clock" size={26} className="head-icon" /> Tugas Mendatang
+            </h2>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => navigate('/tugas?filter=belum')}
+            >
+              Lihat Semua <Icon name="arrowRight" size={18} />
+            </button>
           </div>
 
-          {hintVisible && (
-            <div className="hint-chip" role="note">
-              <Icon name="info" size={20} />
-              <p>
-                Ketuk <strong>lingkaran</strong> untuk selesai, <strong>kartu</strong>{' '}
-                untuk detail.
-              </p>
-              <button
-                type="button"
-                className="hint-close"
-                aria-label="Tutup petunjuk"
-                onClick={dismissHint}
-              >
-                <Icon name="close" size={18} />
-              </button>
+          {upcoming.length === 0 ? (
+            <p className="empty">
+              Belum ada tugas yang menunggu. Tambahkan tugas baru lewat Aksi Cepat.
+            </p>
+          ) : (
+            <ul className="upcoming-list">
+              {upcoming.map((t) => {
+                const { tone } = getDeadlineStatus(t.dueDate, t.done);
+                return (
+                  <li key={t.id} className={`upcoming tone-${tone}`}>
+                    <button
+                      type="button"
+                      className="check-circle"
+                      aria-label={`Tandai selesai: ${t.title}`}
+                      onClick={() => toggleDone(t.id)}
+                    >
+                      <Icon name="check" size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="upcoming-main"
+                      aria-label={`Ubah tugas ${t.title}`}
+                      onClick={() => openTaskForm({ taskId: t.id })}
+                    >
+                      <span className="upcoming-title">
+                        {t.title} <DeadlineBadge dueDate={t.dueDate} done={t.done} />
+                      </span>
+                      <span className="upcoming-note">
+                        {t.notes || `Tugas ${t.type}`}
+                      </span>
+                    </button>
+                    <span className="upcoming-date">
+                      <Icon name="calendar" size={18} />
+                      {formatDate(t.dueDate)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="glass card" aria-labelledby="h-summary">
+          <div className="card-head">
+            <h2 id="h-summary" className="h-small">
+              <Icon name="chart" size={22} className="head-icon" /> Ringkasan Tugas
+            </h2>
+          </div>
+          <div className="summary">
+            <div
+              className="ring"
+              role="img"
+              aria-label={`${percent} persen tugas selesai`}
+            >
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#5b8def" />
+                    <stop offset="1" stopColor="#2457e6" />
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r={RADIUS} className="ring-track" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={RADIUS}
+                  className="ring-value"
+                  strokeDasharray={CIRC}
+                  strokeDashoffset={CIRC * (1 - percent / 100)}
+                />
+              </svg>
+              <strong>{percent}%</strong>
             </div>
-          )}
-        </header>
 
-        <div className="home-body">
-          <SectionHead
-            title="Prioritas Mendekati Tenggat"
-            sub="Kerjakan lebih dulu"
-            count={priority.length}
-          />
-          {priority.length === 0 ? (
-            <p className="caption">Belum ada tugas yang mendekati tenggat.</p>
-          ) : (
-            <ul className="task-list">
-              {priority.map((t) => (
-                <TaskCard key={t.id} task={t} />
-              ))}
-            </ul>
-          )}
+            <div className="summary-text">
+              <h3>Tugas Selesai</h3>
+              <p>
+                {doneCount} dari {total} tugas
+              </p>
+            </div>
 
-          <SectionHead
-            title="Daftar Tugas Lainnya"
-            sub="Belum mendesak"
-            count={others.length}
-          />
-          {others.length === 0 ? (
-            <p className="caption">Belum ada tugas lain.</p>
-          ) : (
-            <ul className="task-list">
-              {others.map((t) => (
-                <TaskCard key={t.id} task={t} />
-              ))}
-            </ul>
-          )}
+            <dl className="legend">
+              <div>
+                <dt>
+                  <i className="legend-dot is-done" /> Selesai
+                </dt>
+                <dd>{doneCount}</dd>
+              </div>
+              <div>
+                <dt>
+                  <i className="legend-dot" /> Belum Selesai
+                </dt>
+                <dd>{pending.length}</dd>
+              </div>
+            </dl>
 
-          {finished.length > 0 && (
-            <>
-              <SectionHead
-                title="Sudah Selesai"
-                sub="Sudah beres"
-                count={finished.length}
-              />
-              <ul className="task-list">
-                {finished.map((t) => (
-                  <TaskCard key={t.id} task={t} />
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      </section>
-
-      {/* Tombol tetap di bawah layar dan tidak ikut bergeser saat daftar di-scroll. */}
-      <div className="action-bar">
-        <Button to="/tambah" fullWidth>
-          <Icon name="plus" /> Tambah Tugas
-        </Button>
+            <div
+              className="bar"
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progres tugas selesai"
+            >
+              <span style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        </section>
       </div>
-    </>
+
+      <div className="col-side">
+        <section className="glass card" aria-labelledby="h-quick">
+          <div className="card-head">
+            <h2 id="h-quick" className="h-small">
+              Aksi Cepat
+            </h2>
+          </div>
+          <div className="quick">
+            {quick.map((q) => (
+              <button key={q.label} type="button" className="quick-tile" onClick={q.run}>
+                <span className="quick-icon">
+                  <Icon name={q.icon} size={26} />
+                </span>
+                <span>{q.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="glass card" aria-labelledby="h-cal">
+          <div className="card-head">
+            <h2 id="h-cal" className="h-small">
+              <Icon name="calendar" size={24} className="head-icon" /> Kalender
+            </h2>
+          </div>
+          <MiniCalendar
+            tasks={tasks}
+            onPick={(date) => navigate(`/kalender?tanggal=${date}`)}
+            onDetail={() => navigate('/kalender')}
+          />
+        </section>
+
+        <section className="glass card" aria-labelledby="h-act">
+          <div className="card-head">
+            <h2 id="h-act" className="h-small">
+              <Icon name="clock" size={22} className="head-icon" /> Aktivitas Terbaru
+            </h2>
+            <button
+              type="button"
+              className="text-link text-link-sm"
+              onClick={openActivities}
+            >
+              Lihat Semua <Icon name="arrowRight" size={16} />
+            </button>
+          </div>
+          <ActivityList items={activities.slice(0, 3)} />
+        </section>
+      </div>
+    </div>
   );
 }
