@@ -40,6 +40,31 @@ describe('App', () => {
     expect(await screen.findAllByText('Selesai')).toHaveLength(2);
   });
 
+  it('ketuk lingkaran hanya mengubah status, tanpa pindah halaman (S2-10)', async () => {
+    renderAt('/');
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Tandai selesai: Agama/ }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: /Batalkan selesai: Agama/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Prioritas Mendekati Tenggat')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Nama tugas/)).not.toBeInTheDocument();
+  });
+
+  it('ketuk kartu membuka halaman ubah tanpa mengubah status (S2-10)', async () => {
+    const first = renderAt('/');
+    await userEvent.click(await screen.findByRole('link', { name: /Agama/ }));
+    expect(await screen.findByLabelText(/Nama tugas/)).toHaveValue('Agama');
+    first.unmount();
+
+    renderAt('/');
+    expect(
+      await screen.findByRole('button', { name: /Tandai selesai: Agama/ }),
+    ).toBeInTheDocument();
+  });
+
   it('form menolak nama kosong, nama hanya spasi, dan nama terlalu panjang', async () => {
     renderAt('/tambah');
     const save = await screen.findByRole('button', { name: /Simpan Tugas/ });

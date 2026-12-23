@@ -420,8 +420,9 @@ textarea {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 14px var(--space-2) 14px var(--space-2);
+  /* Jarak ini area mati antara lingkaran dan tautan kartu (S2-10). */
+  gap: var(--space-2);
+  padding: 0 0 0 var(--space-2);
   overflow: hidden;
   background: var(--white);
   border: 1px solid var(--gray-200);
@@ -458,7 +459,7 @@ textarea {
   place-items: center;
   width: 48px;
   height: 48px;
-  margin: -12px 0 -12px -12px;
+  margin-left: -12px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -493,11 +494,18 @@ textarea {
 .task-link {
   display: flex;
   flex: 1;
+  align-self: stretch;
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
+  padding: 14px var(--space-2) 14px 0;
   color: var(--gray-500);
   text-decoration: none;
+}
+
+/* Kartu memakai overflow: hidden, jadi garis fokus digambar di sisi dalam. */
+.task-link:focus-visible {
+  outline-offset: -3px;
 }
 
 .task-main {
