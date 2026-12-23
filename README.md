@@ -76,6 +76,47 @@ tugasku/
 | `/ubah/:id` | Ubah Tugas (memakai form yang sama) |
 | lainnya     | Halaman tidak ditemukan             |
 
+## Contoh permintaan API
+
+Jalankan server lokal dulu (`cd server`, lalu `npm start`). Alamatnya `http://localhost:3001`. Contoh di bawah memakai `curl` di Git Bash, macOS, atau Linux.
+
+Cek server:
+
+```bash
+curl http://localhost:3001/api/health
+```
+
+Ambil semua tugas:
+
+```bash
+curl http://localhost:3001/api/tasks
+```
+
+Tambah tugas (`title` dan `dueDate` wajib diisi):
+
+```bash
+curl -X POST http://localhost:3001/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Laporan Praktikum","type":"individu","dueDate":"2026-12-30"}'
+```
+
+Tandai selesai (ganti `ID_TUGAS` dengan `id` dari jawaban di atas):
+
+```bash
+curl -X PATCH http://localhost:3001/api/tasks/ID_TUGAS \
+  -H "Content-Type: application/json" \
+  -d '{"done":true}'
+```
+
+Di PowerShell, gunakan `Invoke-RestMethod`:
+
+```powershell
+$isi = @{ title = "Laporan Praktikum"; type = "individu"; dueDate = "2026-12-30" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:3001/api/tasks -ContentType "application/json" -Body $isi
+```
+
+Isian yang salah dijawab dengan status 400 dan kode `VALIDATION_ERROR`. Tugas yang tidak ditemukan dijawab 404 dengan kode `NOT_FOUND`.
+
 ## Komponen reusable
 
 Tiga komponen ada di `src/components`: `Button`, `Card`, dan `FormField`. Gayanya ada di `src/styles/components.css` dan memakai variabel dari `variables.css` (style guide Pertemuan 3). Dokumentasi lengkap (properti, variasi, state, contoh, dan batasan) ada di `docs/tugas5b/AP1_P5_KelompokJosjis_Component_Library.pdf`.
