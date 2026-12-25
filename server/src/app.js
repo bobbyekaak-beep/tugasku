@@ -123,7 +123,16 @@ export function createHandler({
         const updated = await store.mutate((tasks) => {
           const t = tasks.find((x) => x.id === id);
           if (!t) return null;
-          for (const k of ['title', 'course', 'type', 'dueDate', 'notes', 'done', 'cancelled', 'closedAt'])
+          for (const k of [
+            'title',
+            'course',
+            'type',
+            'dueDate',
+            'notes',
+            'done',
+            'cancelled',
+            'closedAt',
+          ])
             if (Object.prototype.hasOwnProperty.call(body, k))
               t[k] = k === 'title' ? String(body[k]).trim() : body[k];
           return t;
