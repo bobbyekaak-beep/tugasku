@@ -134,7 +134,8 @@ export function HomePage() {
             <div className="hint-chip" role="note">
               <Icon name="info" size={20} />
               <p>
-                Ketuk <strong>lingkaran</strong> untuk selesai, <strong>kartu</strong>{' '}
+                Ketuk <strong>lingkaran</strong> untuk selesai,{' '}
+                <strong>kartu</strong>{' '}
                 untuk detail.
               </p>
               <button
