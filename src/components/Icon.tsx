@@ -14,7 +14,8 @@ export type IconName =
   | 'arrowLeft'
   | 'plus'
   | 'info'
-  | 'close';
+  | 'close'
+  | 'archive';
 
 const paths: Record<IconName, ReactNode> = {
   home: <path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -61,6 +62,7 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  archive: <><path d="M3 4h18v4H3z" /><path d="M5 8v12h14V8M10 12h4" /></>,
 };
 
 /** Ikon outline 24 px dengan garis 2 px sesuai style guide. */
