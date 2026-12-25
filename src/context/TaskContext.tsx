@@ -82,12 +82,20 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   const cancelTask: TaskContextValue['cancelTask'] = async (id) => {
-    const saved = await api.updateTask(id, { done: false, cancelled: true, closedAt: new Date().toISOString().slice(0, 10) });
+    const saved = await api.updateTask(id, {
+      done: false,
+      cancelled: true,
+      closedAt: new Date().toISOString().slice(0, 10),
+    });
     setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
   };
 
   const restoreTask: TaskContextValue['restoreTask'] = async (id) => {
-    const saved = await api.updateTask(id, { done: false, cancelled: false, closedAt: '' });
+    const saved = await api.updateTask(id, {
+      done: false,
+      cancelled: false,
+      closedAt: '',
+    });
     setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
   };
 
