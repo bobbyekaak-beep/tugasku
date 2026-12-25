@@ -17,7 +17,7 @@ export function AppShell() {
         </NavLink>
         <NavLink to="/tambah" className="geraldy-add">
           <Icon name="plus" size={19} />
-          Tambah Tugas
+          Buat Tugas
         </NavLink>
         <nav>
           {links.map((item) => (
