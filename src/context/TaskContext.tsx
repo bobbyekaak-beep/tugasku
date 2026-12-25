@@ -70,7 +70,11 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     if (!current) return;
     try {
       const done = !current.done;
-      const saved = await api.updateTask(id, { done, cancelled: false, closedAt: done ? new Date().toISOString().slice(0, 10) : '' });
+      const saved = await api.updateTask(id, {
+        done,
+        cancelled: false,
+        closedAt: done ? new Date().toISOString().slice(0, 10) : '',
+      });
       setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
     } catch {
       setActionError('Status tugas gagal disimpan. Coba lagi.');
