@@ -31,9 +31,7 @@ export function CalendarPage() {
     const first = new Date(month.year, month.month, 1);
     const offset = (first.getDay() + 6) % 7;
     const count =
-      Math.ceil(
-        (offset + new Date(month.year, month.month + 1, 0).getDate()) / 7,
-      ) * 7;
+      Math.ceil((offset + new Date(month.year, month.month + 1, 0).getDate()) / 7) * 7;
 
     return Array.from({ length: count }, (_, index) => {
       const date = new Date(month.year, month.month, 1 - offset + index);
