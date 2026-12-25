@@ -62,7 +62,12 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
-  archive: <><path d="M3 4h18v4H3z" /><path d="M5 8v12h14V8M10 12h4" /></>,
+  archive: (
+    <>
+      <path d="M3 4h18v4H3z" />
+      <path d="M5 8v12h14V8M10 12h4" />
+    </>
+  ),
 };
 
 /** Ikon outline 24 px dengan garis 2 px sesuai style guide. */
