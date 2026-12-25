@@ -36,6 +36,8 @@ export function validateTask(input, { partial = false } = {}) {
   for (const k of ['course', 'notes'])
     if (has(k) && typeof input[k] !== 'string') fields[k] = MSG.textInvalid;
   if (has('done') && typeof input.done !== 'boolean') fields.done = MSG.doneInvalid;
+  if (has('cancelled') && typeof input.cancelled !== 'boolean') fields.cancelled = 'Status pembatalan harus true atau false';
+  if (has('closedAt') && typeof input.closedAt !== 'string') fields.closedAt = MSG.textInvalid;
 
   return fields;
 }
