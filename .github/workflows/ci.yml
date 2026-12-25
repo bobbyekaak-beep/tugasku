@@ -17,8 +17,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm exec prettier -- --write server/src/validation.js server/test/api.test.js src/pages/ArchivePage.tsx src/pages/CalendarPage.tsx src/pages/HomePage.tsx
-      - run: git diff -- server/src/validation.js server/test/api.test.js src/pages/ArchivePage.tsx src/pages/CalendarPage.tsx src/pages/HomePage.tsx
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
