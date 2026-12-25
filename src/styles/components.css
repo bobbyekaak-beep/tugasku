@@ -135,6 +135,8 @@
 
 .flash p {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .flash-success {
