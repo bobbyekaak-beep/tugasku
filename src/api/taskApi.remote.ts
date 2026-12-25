@@ -73,11 +73,16 @@ export async function createTask(input: TaskInput): Promise<Task> {
 /** PATCH /api/tasks/:id */
 export async function updateTask(
   id: string,
-  changes: Partial<TaskInput & { done: boolean }>,
+  changes: Partial<TaskInput & { done: boolean; cancelled: boolean; closedAt: string }>,
 ): Promise<Task> {
   const body = await request<{ task: Task }>(`${baseUrl()}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify(changes),
   });
   return body.task;
+}
+
+/** DELETE /api/tasks/:id */
+export async function deleteTask(id: string): Promise<void> {
+  await request<void>(`${baseUrl()}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
