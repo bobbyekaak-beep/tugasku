@@ -39,7 +39,9 @@ export function validateTask(input, { partial = false } = {}) {
   if (has('cancelled') && typeof input.cancelled !== 'boolean') {
     fields.cancelled = 'Status pembatalan harus true atau false';
   }
-  if (has('closedAt') && typeof input.closedAt !== 'string') fields.closedAt = MSG.textInvalid;
+  if (has('closedAt') && typeof input.closedAt !== 'string') {
+    fields.closedAt = MSG.textInvalid;
+  }
 
   return fields;
 }
