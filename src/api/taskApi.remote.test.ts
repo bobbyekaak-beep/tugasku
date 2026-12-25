@@ -76,7 +76,10 @@ describe('taskApi mode server', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(deleteTask('task-1')).resolves.toBeUndefined();
-    expect(fetchMock).toHaveBeenCalledWith('/api/tasks/task-1', expect.objectContaining({ method: 'DELETE' }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/tasks/task-1',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
   });
 
   it('server tidak terjangkau melempar STORAGE_ERROR', async () => {
