@@ -59,13 +59,12 @@ export function ArchivePage() {
           {archived.map((task) => (
             <article className="geraldy-archive-item" key={task.id}>
               <span
-                className={
-                  tab === 'done'
-                    ? 'geraldy-archive-mark done'
-                    : 'geraldy-archive-mark'
-                }
+                className={tab === 'done' ? 'geraldy-archive-mark done' : 'geraldy-archive-mark'}
               >
-                <Icon name={tab === 'done' ? 'check' : 'close'} size={17} />
+                <Icon
+                  name={tab === 'done' ? 'check' : 'close'}
+                  size={17}
+                />
               </span>
               <Link to={`/ubah/${task.id}`}>
                 <strong>{task.title}</strong>
