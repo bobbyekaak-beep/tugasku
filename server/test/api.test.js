@@ -101,7 +101,10 @@ test('API tugas', async (t) => {
     });
     assert.equal(r.status, 204);
     const j = await (await fetch(base + '/api/tasks')).json();
-    assert.equal(j.tasks.some((task) => task.id === createdId), false);
+    assert.equal(
+      j.tasks.some((task) => task.id === createdId),
+      false,
+    );
   });
   await stop(s);
 });
