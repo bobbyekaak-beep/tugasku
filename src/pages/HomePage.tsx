@@ -72,7 +72,7 @@ export function HomePage() {
   }
 
   // Urutkan dari tenggat paling dekat. Tugas selesai ditaruh di bawah.
-  const sorted = [...tasks].sort((a, b) => {
+  const sorted = tasks.filter((t) => !t.cancelled).sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     return a.dueDate.localeCompare(b.dueDate);
   });
@@ -125,7 +125,7 @@ export function HomePage() {
               <Icon name="user" />
             </span>
             <div>
-              <h2>Halo, Atsalatsa</h2>
+              <h2>Halo, Bobby</h2>
               <p className="greeting-sub">{summary}</p>
             </div>
           </div>
