@@ -14,3 +14,5 @@ export const listTasks: typeof local.listTasks = () => impl().listTasks();
 export const createTask: typeof local.createTask = (input) => impl().createTask(input);
 export const updateTask: typeof local.updateTask = (id, changes) =>
   impl().updateTask(id, changes);
+
+export const deleteTask: typeof local.deleteTask = (id) => impl().deleteTask(id);
