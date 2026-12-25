@@ -127,7 +127,7 @@ export async function createTask(input: TaskInput): Promise<Task> {
 
 export async function updateTask(
   id: string,
-  changes: Partial<TaskInput & { done: boolean }>,
+  changes: Partial<TaskInput & { done: boolean; cancelled: boolean; closedAt: string }>,
 ): Promise<Task> {
   const tasks = await listTasks();
   const current = tasks.find((t) => t.id === id);
@@ -142,4 +142,12 @@ export async function updateTask(
   merged.notes = merged.notes.trim();
   writeAll(tasks.map((t) => (t.id === id ? merged : t)));
   return merged;
+}
+
+export async function deleteTask(id: string): Promise<void> {
+  const tasks = await listTasks();
+  if (!tasks.some((t) => t.id === id)) {
+    throw new TaskApiError('NOT_FOUND', 'Tugas tidak ditemukan');
+  }
+  writeAll(tasks.filter((t) => t.id !== id));
 }

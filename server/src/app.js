@@ -18,7 +18,7 @@ export function createHandler({
     res.writeHead(status, {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
+      'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     });
     res.end(body === undefined ? '' : JSON.stringify(body));
@@ -123,13 +123,34 @@ export function createHandler({
         const updated = await store.mutate((tasks) => {
           const t = tasks.find((x) => x.id === id);
           if (!t) return null;
-          for (const k of ['title', 'course', 'type', 'dueDate', 'notes', 'done'])
+          for (const k of [
+            'title',
+            'course',
+            'type',
+            'dueDate',
+            'notes',
+            'done',
+            'cancelled',
+            'closedAt',
+          ])
             if (Object.prototype.hasOwnProperty.call(body, k))
               t[k] = k === 'title' ? String(body[k]).trim() : body[k];
           return t;
         });
         if (!updated) return err(res, 404, 'NOT_FOUND', 'Tugas tidak ditemukan');
         return send(res, 200, { task: updated });
+      }
+
+      if (m && req.method === 'DELETE') {
+        const id = decodeURIComponent(m[1]);
+        const deleted = await store.mutate((tasks) => {
+          const index = tasks.findIndex((t) => t.id === id);
+          if (index < 0) return false;
+          tasks.splice(index, 1);
+          return true;
+        });
+        if (!deleted) return err(res, 404, 'NOT_FOUND', 'Tugas tidak ditemukan');
+        return send(res, 204);
       }
 
       return err(res, 404, 'NOT_FOUND', 'Alamat tidak ditemukan');

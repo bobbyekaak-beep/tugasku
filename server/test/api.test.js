@@ -95,5 +95,16 @@ test('API tugas', async (t) => {
     assert.ok(t1);
     assert.equal(t1.done, true);
   });
+  await t.test('9. DELETE /api/tasks/:id menghapus tugas', async () => {
+    const r = await fetch(`${base}/api/tasks/${createdId}`, {
+      method: 'DELETE',
+    });
+    assert.equal(r.status, 204);
+    const j = await (await fetch(base + '/api/tasks')).json();
+    assert.equal(
+      j.tasks.some((task) => task.id === createdId),
+      false,
+    );
+  });
   await stop(s);
 });
