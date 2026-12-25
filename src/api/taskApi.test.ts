@@ -1,4 +1,11 @@
-import { STORAGE_KEY, TaskApiError, createTask, deleteTask, listTasks, updateTask } from './taskApi';
+import {
+  STORAGE_KEY,
+  TaskApiError,
+  createTask,
+  deleteTask,
+  listTasks,
+  updateTask,
+} from './taskApi';
 import type { Task, TaskInput } from '../types/task';
 
 const input: TaskInput = {
