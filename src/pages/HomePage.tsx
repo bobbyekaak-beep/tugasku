@@ -72,10 +72,12 @@ export function HomePage() {
   }
 
   // Urutkan dari tenggat paling dekat. Tugas selesai ditaruh di bawah.
-  const sorted = tasks.filter((t) => !t.cancelled).sort((a, b) => {
-    if (a.done !== b.done) return a.done ? 1 : -1;
-    return a.dueDate.localeCompare(b.dueDate);
-  });
+  const sorted = tasks
+    .filter((t) => !t.cancelled)
+    .sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return a.dueDate.localeCompare(b.dueDate);
+    });
 
   // Prioritas: belum selesai dan sisa hari 3 atau kurang (termasuk yang terlambat).
   const priority = sorted.filter((t) => !t.done && daysLeft(t.dueDate) <= 3);
