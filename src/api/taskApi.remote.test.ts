@@ -1,4 +1,4 @@
-import { createTask, listTasks, updateTask } from './taskApi.remote';
+import { createTask, deleteTask, listTasks, updateTask } from './taskApi.remote';
 import type { TaskInput } from '../types/task';
 
 const input: TaskInput = {
@@ -69,6 +69,14 @@ describe('taskApi mode server', () => {
       code: 'NOT_FOUND',
       message: 'Tugas tidak ditemukan',
     });
+  });
+
+  it('deleteTask memanggil DELETE /api/tasks/:id dan menerima 204', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(deleteTask('task-1')).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith('/api/tasks/task-1', expect.objectContaining({ method: 'DELETE' }));
   });
 
   it('server tidak terjangkau melempar STORAGE_ERROR', async () => {
