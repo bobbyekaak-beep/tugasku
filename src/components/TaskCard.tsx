@@ -41,7 +41,18 @@ export function TaskCard({ task }: { task: Task }) {
         </div>
         <Icon name="chevronRight" />
       </Link>
-      {!task.done && <button type="button" className="task-cancel" onClick={() => { if (window.confirm('Batalkan tugas ini?')) void cancelTask(task.id); }} aria-label={`Batalkan ${task.title}`}>Batalkan</button>}
+      {!task.done && (
+        <button
+          type="button"
+          className="task-cancel"
+          onClick={() => {
+            if (window.confirm('Batalkan tugas ini?')) void cancelTask(task.id);
+          }}
+          aria-label={`Batalkan ${task.title}`}
+        >
+          Batalkan
+        </button>
+      )}
     </Card>
   );
 }
