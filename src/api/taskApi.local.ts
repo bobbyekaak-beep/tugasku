@@ -146,6 +146,8 @@ export async function updateTask(
 
 export async function deleteTask(id: string): Promise<void> {
   const tasks = await listTasks();
-  if (!tasks.some((t) => t.id === id)) throw new TaskApiError('NOT_FOUND', 'Tugas tidak ditemukan');
+  if (!tasks.some((t) => t.id === id)) {
+    throw new TaskApiError('NOT_FOUND', 'Tugas tidak ditemukan');
+  }
   writeAll(tasks.filter((t) => t.id !== id));
 }
