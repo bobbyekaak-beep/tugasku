@@ -21,6 +21,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new TaskApiError('STORAGE_ERROR', 'Server tidak dapat dihubungi');
   }
 
+  if (res.status === 204) return undefined as T;
+
   let body: unknown = null;
   try {
     body = await res.json();
