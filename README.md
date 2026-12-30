@@ -32,6 +32,13 @@ npm run dev
 
 Buka alamat yang muncul di terminal (biasanya http://localhost:5173).
 
+Untuk menjalankan dengan server lokal, pakai dua terminal dari folder `tugasku`:
+
+```bash
+cd server && npm start # terminal 1
+npm run dev            # terminal 2
+```
+
 ## Skrip
 
 | Perintah               | Fungsi                                    |

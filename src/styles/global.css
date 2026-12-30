@@ -523,6 +523,7 @@ textarea {
 .task-title {
   display: block;
   min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--gray-800);
   font-size: 1rem;
   line-height: 24px;
