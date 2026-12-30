@@ -21,6 +21,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new TaskApiError('STORAGE_ERROR', 'Server tidak dapat dihubungi');
   }
 
+  if (res.status === 204) return undefined as T;
+
   let body: unknown = null;
   try {
     body = await res.json();
@@ -73,11 +75,16 @@ export async function createTask(input: TaskInput): Promise<Task> {
 /** PATCH /api/tasks/:id */
 export async function updateTask(
   id: string,
-  changes: Partial<TaskInput & { done: boolean }>,
+  changes: Partial<TaskInput & { done: boolean; cancelled: boolean; closedAt: string }>,
 ): Promise<Task> {
   const body = await request<{ task: Task }>(`${baseUrl()}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify(changes),
   });
   return body.task;
+}
+
+/** DELETE /api/tasks/:id */
+export async function deleteTask(id: string): Promise<void> {
+  await request<void>(`${baseUrl()}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

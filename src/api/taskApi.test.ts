@@ -1,4 +1,11 @@
-import { STORAGE_KEY, TaskApiError, createTask, listTasks, updateTask } from './taskApi';
+import {
+  STORAGE_KEY,
+  TaskApiError,
+  createTask,
+  deleteTask,
+  listTasks,
+  updateTask,
+} from './taskApi';
 import type { Task, TaskInput } from '../types/task';
 
 const input: TaskInput = {
@@ -78,6 +85,12 @@ describe('taskApi', () => {
     const error = await updateTask('tidak-ada', { done: true }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TaskApiError);
     expect(error).toMatchObject({ code: 'NOT_FOUND', message: 'Tugas tidak ditemukan' });
+  });
+
+  it('deleteTask menghapus tugas dari penyimpanan lokal', async () => {
+    await listTasks();
+    await deleteTask('2');
+    expect(savedTasks().some((task) => task.id === '2')).toBe(false);
   });
 
   it('penyimpanan yang gagal melempar STORAGE_ERROR', async () => {

@@ -22,6 +22,9 @@ interface TaskContextValue {
   addTask: (task: TaskInput) => Promise<Task>;
   updateTask: (id: string, changes: TaskInput) => Promise<Task>;
   toggleDone: (id: string) => Promise<void>;
+  cancelTask: (id: string) => Promise<void>;
+  restoreTask: (id: string) => Promise<void>;
+  deleteTask: (id: string) => Promise<void>;
 }
 
 const TaskContext = createContext<TaskContextValue | null>(null);
@@ -66,11 +69,39 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const current = tasks.find((t) => t.id === id);
     if (!current) return;
     try {
-      const saved = await api.updateTask(id, { done: !current.done });
+      const done = !current.done;
+      const saved = await api.updateTask(id, {
+        done,
+        cancelled: false,
+        closedAt: done ? new Date().toISOString().slice(0, 10) : '',
+      });
       setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
     } catch {
       setActionError('Status tugas gagal disimpan. Coba lagi.');
     }
+  };
+
+  const cancelTask: TaskContextValue['cancelTask'] = async (id) => {
+    const saved = await api.updateTask(id, {
+      done: false,
+      cancelled: true,
+      closedAt: new Date().toISOString().slice(0, 10),
+    });
+    setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
+  };
+
+  const restoreTask: TaskContextValue['restoreTask'] = async (id) => {
+    const saved = await api.updateTask(id, {
+      done: false,
+      cancelled: false,
+      closedAt: '',
+    });
+    setTasks((prev) => prev.map((t) => (t.id === id ? saved : t)));
+  };
+
+  const deleteTask: TaskContextValue['deleteTask'] = async (id) => {
+    await api.deleteTask(id);
+    setTasks((prev) => prev.filter((t) => t.id !== id));
   };
 
   return (
@@ -84,6 +115,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         addTask,
         updateTask,
         toggleDone,
+        cancelTask,
+        restoreTask,
+        deleteTask,
       }}
     >
       {children}
