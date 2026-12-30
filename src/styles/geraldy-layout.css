@@ -418,3 +418,13 @@
     gap: 4px;
   }
 }
+
+@media (max-width: 760px) {
+  .geraldy-main .action-bar {
+    bottom: calc(69px + env(safe-area-inset-bottom));
+  }
+}
+
+.geraldy-main {
+  overflow-wrap: anywhere;
+}
